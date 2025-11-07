@@ -29,3 +29,61 @@ def test_parents_mul():
     assert len(res.parents) == 2
     assert res.parents[0] is val1
     assert res.parents[1] is val2
+
+def test_gradient_add():
+    val1 = Value(5)
+    val2 = Value(10)
+    res = val1 + val2
+    res.gradient = 1.0
+    res.local_backward()
+    assert val1.gradient == 1.0
+    assert val2.gradient == 1.0
+
+def test_gradient_mul():
+    val1 = Value(5)
+    val2 = Value(10)
+    res = val1 * val2
+    res.gradient = 1.0
+    res.local_backward()
+    assert val1.gradient == 10.0
+    assert val2.gradient == 5.0
+
+def test_gradient_exp():
+    a = Value(2)
+    b = Value(3)
+    c = Value(4)
+    d = Value(5)
+
+    ab = a * b
+    cd = c * d
+    res = ab + cd
+
+    res.gradient = 1.0
+    res.local_backward()
+    cd.local_backward()
+    ab.local_backward()
+
+    assert a.gradient == 3.0
+    assert b.gradient == 2.0
+    assert c.gradient == 5.0
+    assert d.gradient == 4.0
+
+def test_gradient_multiexp():
+    a = Value(2)
+    b = Value(3)
+    c = Value(4)
+
+    ab = a * b
+    bc = c * b
+    ab_plus_bc = ab + bc
+    res = ab_plus_bc + a
+
+    res.gradient = 1.0
+    res.local_backward()
+    ab_plus_bc.local_backward()
+    ab.local_backward()
+    bc.local_backward()
+
+    assert a.gradient == b.data + 1.0
+    assert b.gradient == a.data + c.data
+    assert c.gradient == b.data

@@ -4,6 +4,8 @@ class Value:
     def __init__(self, data):
         self.data = data
         self.parents = None
+        self.gradient = 0.0
+        self.local_backward = lambda: None
 
     def __repr__(self):
         return f"Value({self.data})"
@@ -11,9 +13,21 @@ class Value:
     def __add__(self, other: "Value"):
         res = Value(self.data + other.data)
         res.parents = (self, other)
+
+        def backward():
+            self.gradient += res.gradient
+            other.gradient += res.gradient
+        res.local_backward = backward
+
         return res
 
     def __mul__(self, other: "Value"):
         res =  Value(self.data * other.data)
         res.parents = (self, other)
+
+        def backward():
+            self.gradient += other.data
+            other.gradient += self.data
+        res.local_backward = backward
+
         return res
