@@ -28,8 +28,8 @@ class Value:
         res.parents = (self, other)
 
         def backward():
-            self.gradient += other.data
-            other.gradient += self.data
+            self.gradient += other.data * res.gradient
+            other.gradient += self.data * res.gradient
         res.local_backward = backward
 
         return res
@@ -49,7 +49,20 @@ class Value:
         res.parents = (self,)
 
         def backward():
-            self.gradient += res.data
+            self.gradient += res.data * res.gradient
+
+        res.local_backward = backward
+        return res
+
+    def ln(self):
+        if self.data == 0:
+            raise ValueError("Can't compute log for value 0.0")
+
+        res = Value(math.log(self.data))
+        res.parents = (self,)
+
+        def backward():
+            self.gradient += 1 /  self.data * res.gradient
 
         res.local_backward = backward
         return res

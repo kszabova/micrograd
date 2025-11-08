@@ -26,6 +26,11 @@ def test_op_exp():
     res = val.exp()
     assert math.isclose(res.data, math.e ** 2)
 
+def test_op_log():
+    val = Value(math.e ** 2)
+    res = val.ln()
+    assert res.data == 2
+
 def test_parents_add():
     val1 = Value(5)
     val2 = Value(10)
@@ -81,6 +86,13 @@ def test_gradient_exp():
     res.gradient = 1.0
     res.local_backward()
     assert math.isclose(val.gradient, res.data)
+
+def test_gradient_ln():
+    val = Value(2)
+    res = val.ln()
+    res.gradient = 1.0
+    res.local_backward()
+    assert val.gradient == 1/2
 
 def test_gradient_expression():
     a = Value(2)
