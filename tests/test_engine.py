@@ -1,4 +1,5 @@
 import pytest
+import math
 
 from src.engine import Value
 
@@ -19,6 +20,11 @@ def test_op_pow():
     val2 = 4
     res = val1 ** val2
     assert res.data == 16
+
+def test_op_exp():
+    val = Value(2)
+    res = val.exp()
+    assert math.isclose(res.data, math.e ** 2)
 
 def test_parents_add():
     val1 = Value(5)
@@ -70,6 +76,13 @@ def test_gradient_pow():
     assert val1.gradient == 32
 
 def test_gradient_exp():
+    val = Value(2)
+    res = val.exp()
+    res.gradient = 1.0
+    res.local_backward()
+    assert math.isclose(val.gradient, res.data)
+
+def test_gradient_expression():
     a = Value(2)
     b = Value(3)
     c = Value(4)

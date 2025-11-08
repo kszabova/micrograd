@@ -43,3 +43,13 @@ class Value:
         res.local_backward = backward
 
         return res
+
+    def exp(self):
+        res = Value(math.exp(self.data))
+        res.parents = (self,)
+
+        def backward():
+            self.gradient += res.data
+
+        res.local_backward = backward
+        return res
