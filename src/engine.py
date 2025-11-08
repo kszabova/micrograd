@@ -1,3 +1,5 @@
+import math
+
 
 class Value:
 
@@ -28,6 +30,16 @@ class Value:
         def backward():
             self.gradient += other.data
             other.gradient += self.data
+        res.local_backward = backward
+
+        return res
+
+    def __pow__(self, power: int | float):
+        res = Value(self.data ** power)
+        res.parents = (self,)
+
+        def backward():
+            self.gradient += power * (self.data ** (power - 1)) * res.gradient
         res.local_backward = backward
 
         return res

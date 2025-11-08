@@ -14,6 +14,12 @@ def test_op_mul():
     res = val1 * val2
     assert res.data == 50
 
+def test_op_pow():
+    val1 = Value(2)
+    val2 = 4
+    res = val1 ** val2
+    assert res.data == 16
+
 def test_parents_add():
     val1 = Value(5)
     val2 = Value(10)
@@ -29,6 +35,13 @@ def test_parents_mul():
     assert len(res.parents) == 2
     assert res.parents[0] is val1
     assert res.parents[1] is val2
+
+def test_parents_pow():
+    val1 = Value(2)
+    val2 = 4
+    res = val1 ** val2
+    assert len(res.parents) == 1
+    assert res.parents[0] is val1
 
 def test_gradient_add():
     val1 = Value(5)
@@ -47,6 +60,14 @@ def test_gradient_mul():
     res.local_backward()
     assert val1.gradient == 10.0
     assert val2.gradient == 5.0
+
+def test_gradient_pow():
+    val1 = Value(2)
+    val2 = 4
+    res = val1 ** val2
+    res.gradient = 1.0
+    res.local_backward()
+    assert val1.gradient == 32
 
 def test_gradient_exp():
     a = Value(2)
