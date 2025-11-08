@@ -7,7 +7,7 @@ class Value:
         self.data = data
         self.parents = None
         self.gradient = 0.0
-        self.local_backward = lambda: None
+        self._backward = lambda: None
 
     def __repr__(self):
         return f"Value({self.data})"
@@ -17,10 +17,10 @@ class Value:
         res = Value(self.data + other.data)
         res.parents = (self, other)
 
-        def backward():
+        def _backward():
             self.gradient += res.gradient
             other.gradient += res.gradient
-        res.local_backward = backward
+        res._backward = _backward
 
         return res
 
@@ -29,10 +29,10 @@ class Value:
         res =  Value(self.data * other.data)
         res.parents = (self, other)
 
-        def backward():
+        def _backward():
             self.gradient += other.data * res.gradient
             other.gradient += self.data * res.gradient
-        res.local_backward = backward
+        res._backward = _backward
 
         return res
 
@@ -40,9 +40,9 @@ class Value:
         res = Value(self.data ** power)
         res.parents = (self,)
 
-        def backward():
+        def _backward():
             self.gradient += power * (self.data ** (power - 1)) * res.gradient
-        res.local_backward = backward
+        res._backward = _backward
 
         return res
 
@@ -50,10 +50,10 @@ class Value:
         res = Value(math.exp(self.data))
         res.parents = (self,)
 
-        def backward():
+        def _backward():
             self.gradient += res.data * res.gradient
 
-        res.local_backward = backward
+        res._backward = _backward
         return res
 
     def ln(self):
@@ -63,10 +63,10 @@ class Value:
         res = Value(math.log(self.data))
         res.parents = (self,)
 
-        def backward():
+        def _backward():
             self.gradient += 1 /  self.data * res.gradient
 
-        res.local_backward = backward
+        res._backward = _backward
         return res
 
     def __neg__(self):

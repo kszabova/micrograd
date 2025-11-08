@@ -70,7 +70,7 @@ def test_gradient_neg():
     val = Value(5)
     res = -val
     res.gradient = 1.0
-    res.local_backward()
+    res._backward()
     assert val.gradient == -1
 
 def test_gradient_add():
@@ -78,7 +78,7 @@ def test_gradient_add():
     val2 = Value(10)
     res = val1 + val2
     res.gradient = 1.0
-    res.local_backward()
+    res._backward()
     assert val1.gradient == 1.0
     assert val2.gradient == 1.0
 
@@ -96,7 +96,7 @@ def test_gradient_mul():
     val2 = Value(10)
     res = val1 * val2
     res.gradient = 1.0
-    res.local_backward()
+    res._backward()
     assert val1.gradient == 10.0
     assert val2.gradient == 5.0
 
@@ -105,21 +105,21 @@ def test_gradient_pow():
     val2 = 4
     res = val1 ** val2
     res.gradient = 1.0
-    res.local_backward()
+    res._backward()
     assert val1.gradient == 32
 
 def test_gradient_exp():
     val = Value(2)
     res = val.exp()
     res.gradient = 1.0
-    res.local_backward()
+    res._backward()
     assert math.isclose(val.gradient, res.data)
 
 def test_gradient_ln():
     val = Value(2)
     res = val.ln()
     res.gradient = 1.0
-    res.local_backward()
+    res._backward()
     assert val.gradient == 1/2
 
 def test_gradient_expression():
@@ -133,9 +133,9 @@ def test_gradient_expression():
     res = ab + cd
 
     res.gradient = 1.0
-    res.local_backward()
-    cd.local_backward()
-    ab.local_backward()
+    res._backward()
+    cd._backward()
+    ab._backward()
 
     assert a.gradient == 3.0
     assert b.gradient == 2.0
@@ -153,10 +153,10 @@ def test_gradient_multiexp():
     res = ab_plus_bc + a
 
     res.gradient = 1.0
-    res.local_backward()
-    ab_plus_bc.local_backward()
-    ab.local_backward()
-    bc.local_backward()
+    res._backward()
+    ab_plus_bc._backward()
+    ab._backward()
+    bc._backward()
 
     assert a.gradient == b.data + 1.0
     assert b.gradient == a.data + c.data
