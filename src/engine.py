@@ -12,16 +12,8 @@ class Value:
     def __repr__(self):
         return f"Value({self.data})"
 
-    def __neg__(self):
-        res = Value(-self.data)
-        res.parents = self
-
-        def backward():
-            self.gradient = res.gradient * -1
-        res.local_backward = backward
-        return res
-
-    def __add__(self, other: "Value"):
+    def __add__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
         res = Value(self.data + other.data)
         res.parents = (self, other)
 
@@ -32,7 +24,8 @@ class Value:
 
         return res
 
-    def __mul__(self, other: "Value"):
+    def __mul__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
         res =  Value(self.data * other.data)
         res.parents = (self, other)
 
@@ -75,3 +68,9 @@ class Value:
 
         res.local_backward = backward
         return res
+
+    def __neg__(self):
+        return self * (-1)
+
+    def __sub__(self, other):
+        return self + (-other)
