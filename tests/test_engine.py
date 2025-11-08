@@ -3,6 +3,12 @@ import math
 
 from src.engine import Value
 
+
+def test_op_neg():
+    val = Value(5)
+    res = -val
+    assert res.data == -5
+
 def test_op_add():
     val1 = Value(5)
     val2 = Value(10)
@@ -53,6 +59,13 @@ def test_parents_pow():
     res = val1 ** val2
     assert len(res.parents) == 1
     assert res.parents[0] is val1
+
+def test_gradient_neg():
+    val = Value(5)
+    res = -val
+    res.gradient = 1.0
+    res.local_backward()
+    assert val.gradient == -1
 
 def test_gradient_add():
     val1 = Value(5)
