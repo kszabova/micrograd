@@ -10,3 +10,10 @@ def test_mlp_no_fail():
     res = mlp(inputs)
     assert isinstance(res, list)
     assert isinstance(res[0], Value)
+
+def test_mlp_params():
+    mlp = MLP(4, [5, 10, 5, 1])
+    params = mlp.parameters()
+    num_weights = 4*5 + 5*10 + 10*5 + 5*1
+    num_biases = 5 + 10 + 5 + 1
+    assert len(params) == num_weights + num_biases

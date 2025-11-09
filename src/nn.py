@@ -27,6 +27,8 @@ class Neuron(Module):
             sum += xi*wi
         return sum
 
+    def parameters(self):
+        return self.weights + [self.bias]
 
 
 class Layer(Module):
@@ -36,6 +38,12 @@ class Layer(Module):
 
     def __call__(self, inputs):
         return [neuron(inputs) for neuron in self.neurons]
+
+    def parameters(self):
+        params = []
+        for neuron in self.neurons:
+            params.extend(neuron.parameters())
+        return params
 
 
 class MLP(Module):
@@ -51,3 +59,9 @@ class MLP(Module):
         for layer in self.layers:
             h = layer(h)
         return h
+
+    def parameters(self):
+        params = []
+        for layer in self.layers:
+            params.extend(layer.parameters())
+        return params
