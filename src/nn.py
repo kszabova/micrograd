@@ -7,11 +7,12 @@ class Module:
     def __call__(self, inputs):
         pass
 
-    def zero_grad(self):
-        pass
-
     def parameters(self):
-        pass
+        return []
+
+    def zero_grad(self):
+        for p in self.parameters():
+            p.gradient = 0
 
 
 class Neuron(Module):
@@ -65,7 +66,3 @@ class MLP(Module):
         for layer in self.layers:
             params.extend(layer.parameters())
         return params
-
-    def zero_grad(self):
-        for p in self.parameters():
-            p.gradient = 0
