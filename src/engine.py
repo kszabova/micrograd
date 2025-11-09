@@ -78,6 +78,12 @@ class Value:
     def __radd__(self, other):
         return self + other
 
+    def __rsub__(self, other):
+        return self - other
+
+    def __truediv__(self, other):
+        return self * (other ** (-1))
+
     def __rmul__(self, other):
         return self * other
 
