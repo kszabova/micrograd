@@ -97,14 +97,13 @@ def test_gradient_add():
     assert val1.gradient == 1.0
     assert val2.gradient == 1.0
 
-# def test_gradient_sub():
-#     val1 = Value(8)
-#     val2 = Value(3)
-#     res = val1 - val2
-#     res.gradient = 1.0
-#     res.local_backward()
-#     assert val1.gradient == 1
-#     assert val2.gradient == -1
+def test_gradient_sub():
+    val1 = Value(8)
+    val2 = Value(3)
+    res = val1 - val2
+    res.backward()
+    assert val1.gradient == 1
+    assert val2.gradient == -1
 
 def test_gradient_mul():
     val1 = Value(5)
@@ -198,22 +197,34 @@ def test_gradient_multiexp():
     assert b.gradient == a.data + c.data
     assert c.gradient == b.data
 
-# def test_gradient_multiexp_neg():
-#     a = Value(2)
-#     b = Value(3)
-#     c = Value(4)
-#
-#     ab = a * b
-#     bc = c * b
-#     ab_minus_bc = ab - bc
-#     res = ab_minus_bc - a
-#
-#     res.gradient = 1.0
-#     res.local_backward()
-#     ab_minus_bc.local_backward()
-#     ab.local_backward()
-#     bc.local_backward()
-#
-#     assert a.gradient == b.data - 1.0
-#     assert b.gradient == a.data - c.data
-#     assert c.gradient == -b.data
+def test_gradient_multiexp_backward():
+    a = Value(2)
+    b = Value(3)
+    c = Value(4)
+
+    ab = a * b
+    bc = c * b
+    ab_plus_bc = ab + bc
+    res = ab_plus_bc + a
+
+    res.backward()
+
+    assert a.gradient == b.data + 1.0
+    assert b.gradient == a.data + c.data
+    assert c.gradient == b.data
+
+def test_gradient_multiexp_neg_backward():
+    a = Value(2)
+    b = Value(3)
+    c = Value(4)
+
+    ab = a * b
+    bc = c * b
+    ab_minus_bc = ab - bc
+    res = ab_minus_bc - a
+
+    res.backward()
+
+    assert a.gradient == b.data - 1.0
+    assert b.gradient == a.data - c.data
+    assert c.gradient == -b.data

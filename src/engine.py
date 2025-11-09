@@ -85,3 +85,21 @@ class Value:
 
         res._backward = _backward
         return res
+
+    def backward(self):
+
+        topo_ordered: list[Value] = []
+        visited = set()
+        def build_topo_order(node: Value):
+            if node not in visited:
+                visited.add(node)
+                for child in node.parents or []:
+                    build_topo_order(child)
+                topo_ordered.append(node)
+
+        build_topo_order(self)
+
+        self.gradient = 1
+        for node in reversed(topo_ordered):
+            node._backward()
+
