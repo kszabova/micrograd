@@ -228,3 +228,49 @@ def test_gradient_multiexp_neg_backward():
     assert a.gradient == b.data - 1.0
     assert b.gradient == a.data - c.data
     assert c.gradient == -b.data
+
+def test_expression_linear():
+    def f(x):
+        return x ** 2 + 3 * x + 2
+
+    x1 = Value(3)
+    x2 = Value(-10)
+
+    res1 = f(x1)
+    res1.backward()
+    assert x1.gradient == 9
+
+    res2 = f(x2)
+    res2.backward()
+    assert x2.gradient == -17
+
+def test_expression_exp():
+    def f(x : Value):
+        return x.exp() + x.ln()
+
+    x1 = Value(10)
+
+    res1 = f(x1)
+    res1.backward()
+    expected1 = math.exp(10) + 1 / 10
+    assert math.isclose(x1.gradient, expected1)
+
+def test_expression_relu():
+    def f(x: Value):
+        return (x-2).relu() ** 2
+
+    x1 = Value(10)
+    x2 = Value(-10)
+    x3 = Value(2)
+
+    res1 = f(x1)
+    res1.backward()
+    assert x1.gradient == 16
+
+    res2 = f(x2)
+    res2.backward()
+    assert x2.gradient == 0
+
+    res3 = f(x3)
+    res3.backward()
+    assert x3.gradient == 0
