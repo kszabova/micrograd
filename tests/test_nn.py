@@ -17,3 +17,9 @@ def test_mlp_params():
     num_weights = 4*5 + 5*10 + 10*5 + 5*1
     num_biases = 5 + 10 + 5 + 1
     assert len(params) == num_weights + num_biases
+
+def test_mlp_output_activation():
+    mlp = MLP(4, [5, 1], True)
+    assert len(mlp.layers) == 2
+    assert all(not neuron.activated for neuron in mlp.layers[-1].neurons)
+    assert all(neuron.activated for neuron in mlp.layers[0].neurons)

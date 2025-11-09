@@ -17,16 +17,17 @@ class Module:
 
 class Neuron(Module):
 
-    def __init__(self, n):
+    def __init__(self, n, activated=True):
         self.weights = [Value(random.uniform(-1, 1)) for _ in range(n)]
         self.bias = Value(random.uniform(-1, 1))
+        self.activated = activated
 
     def __call__(self, inputs):
         assert len(inputs) == len(self.weights)
-        sum = self.bias
-        for xi, wi in zip(inputs, self.weights):
-            sum += xi*wi
-        return sum
+        z = sum((xi*wi for xi, wi in zip(self.weights, inputs)), self.bias)
+        if self.activated:
+            return z.relu()
+        return z
 
     def parameters(self):
         return self.weights + [self.bias]
@@ -34,8 +35,8 @@ class Neuron(Module):
 
 class Layer(Module):
 
-    def __init__(self, nin, nout):
-        self.neurons = [Neuron(nin) for _ in range(nout)]
+    def __init__(self, nin, nout, activated):
+        self.neurons = [Neuron(nin, activated) for _ in range(nout)]
 
     def __call__(self, inputs):
         return [neuron(inputs) for neuron in self.neurons]
@@ -49,11 +50,13 @@ class Layer(Module):
 
 class MLP(Module):
 
-    def __init__(self, input_size, output_sizes):
+    def __init__(self, input_size, output_sizes, last_is_output=True):
+        assert len(output_sizes) >= 1
         self.layers = []
-        for output_size in output_sizes:
-            self.layers.append(Layer(input_size, output_size))
+        for output_size in output_sizes[:-1]:
+            self.layers.append(Layer(input_size, output_size, True))
             input_size = output_size
+        self.layers.append(Layer(input_size, output_sizes[-1], not last_is_output))
 
     def __call__(self, inputs):
         h = inputs
