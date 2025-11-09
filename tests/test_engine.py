@@ -43,6 +43,21 @@ def test_op_log():
     res = val.ln()
     assert res.data == 2
 
+def test_op_relu_pos():
+    val = Value(2)
+    res = val.relu()
+    assert res.data == 2
+
+def test_op_relu_neg():
+    val = Value(-2)
+    res = val.relu()
+    assert res.data == 0
+
+def test_op_relu_zero():
+    val = Value(0)
+    res = val.relu()
+    assert res.data == 0.0
+
 def test_parents_add():
     val1 = Value(5)
     val2 = Value(10)
@@ -121,6 +136,27 @@ def test_gradient_ln():
     res.gradient = 1.0
     res._backward()
     assert val.gradient == 1/2
+
+def test_gradient_relu_pos():
+    val = Value(2)
+    res = val.relu()
+    res.gradient = 1.0
+    res._backward()
+    assert val.gradient == 1.0
+
+def test_gradient_relu_neg():
+    val = Value(-2)
+    res = val.relu()
+    res.gradient = 1.0
+    res._backward()
+    assert val.gradient == 0.0
+
+def test_gradient_relu_zero():
+    val = Value(0)
+    res = val.relu()
+    res.gradient = 1.0
+    res._backward()
+    assert val.gradient == 0.0
 
 def test_gradient_expression():
     a = Value(2)

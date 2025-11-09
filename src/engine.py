@@ -74,3 +74,14 @@ class Value:
 
     def __sub__(self, other):
         return self + (-other)
+
+    def relu(self):
+        res = Value(max(0, self.data))
+        res.parents = (self,)
+
+        def _backward():
+            local_grad = 1 if res.data > 0 else 0
+            self.gradient += local_grad * res.gradient
+
+        res._backward = _backward
+        return res
