@@ -7,7 +7,7 @@ from src.engine import Value
 @dataclass
 class Dataset:
     inputs: list[list[float | int]]
-    targets: list[float | int] | None
+    targets: list[float | int] | None = None
 
     def __post_init__(self):
         if self.targets is not None:
@@ -45,3 +45,11 @@ def train(
             param.data -= alpha * param.gradient
 
         print(f"Epoch {epoch}: Loss {loss.data}")
+
+
+def predict(mlp: MLP, dataset: Dataset):
+    predictions = []
+    for example in dataset.inputs:
+        pred = mlp(example)
+        predictions.append(pred[0])
+    return predictions
