@@ -65,3 +65,7 @@ class MLP(Module):
         for layer in self.layers:
             params.extend(layer.parameters())
         return params
+
+    def zero_grad(self):
+        for p in self.parameters():
+            p.gradient = 0
